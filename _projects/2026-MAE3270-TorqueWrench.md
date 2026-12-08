@@ -5,6 +5,47 @@ description: Designing a 3/8 in drive, 600 in-lbf torque wrench using hand calcu
 technologies: Python, Autodesk Fusion, ANSYS Mechanical, Granta EduPack
 image: /assets/images/mae3270-stress-contour.png
 ---
+<style>
+  /* Images: never wider than the page */
+  img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 1.25rem auto;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+  }
+
+  /* Tables: full width, padded cells, light borders */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.25rem 0;
+    font-size: 0.95rem;
+  }
+  th, td {
+    padding: 10px 14px;
+    border: 1px solid #ddd;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: #eef1f5;
+    font-weight: 600;
+  }
+  tr:nth-child(even) td {
+    background: #fafbfc;
+  }
+  /* Center the number columns */
+  td:not(:first-child), th:not(:first-child) {
+    text-align: center;
+  }
+
+  /* Phones: let wide tables scroll sideways instead of squishing */
+  @media (max-width: 700px) {
+    table { display: block; overflow-x: auto; white-space: nowrap; }
+  }
+</style>
 
 For this project I designed a non-ratcheting, 3/8 in drive, horizontally indicating torque wrench rated for 600 in-lbf. The wrench had to deflect at least 1 in at the rated torque and survive a fully reversed ±600 in-lbf load for 10^5 cycles. It also needed safety factors of 2 for yield, 2 for crack growth from a 0.04 in crack, and 1.5 for fatigue. My final design is a Ti-6Al-4V handle, 16 in × 0.32 in × 1.05 in, which meets every requirement. It deflects 1.03 in by hand calculation and 1.10 in in ANSYS, and weighs 0.86 lb.
 
