@@ -19,7 +19,7 @@ image: /assets/images/mae3270-stress-contour.png
 
 *Completed individually.*
 
-For this project I designed a non-ratcheting, 3/8 in drive, horizontally indicating torque wrench rated for 600 in-lbf. The wrench must deflect at least 1 in at the rated torque and survive a fully reversed ±600 in-lbf load for 10⁵ cycles, with safety factors of 2 for yielding, 2 for crack growth from a 0.04 in crack, and 1.5 for fatigue. My final design is a Ti-6Al-4V wrench with a round head and a tapered cylindrical beam. In ANSYS it deflects 1.46 in with a maximum normal stress of 46.6 ksi, and it meets every requirement.
+For this project I designed a non-ratcheting, 3/8 in drive, horizontally indicating torque wrench rated for 600 in-lbf. The wrench must deflect at least 1 in at the rated torque and survive a fully reversed ±600 in-lbf load for 10⁵ cycles, with safety factors of 2 for yielding, 2 for crack growth from a 0.04 in crack, and 1.5 for fatigue. My final design is a single-piece Ti-6Al-4V wrench with a round head and a tapered cylindrical beam. In ANSYS it deflects 1.46 in with a maximum normal stress of 46.6 ksi, and the head and beam meet every requirement. A hand check of the square drive shows its fatigue margin is slightly below the target, which I discuss below.
 
 **Requirements**
 
@@ -170,7 +170,7 @@ The deflection follows from the unit load method:
 
 $$\delta = \int_r^L \frac{M(x)\,(L - x)}{E\, I(x)}\, dx$$
 
-Evaluating these numerically in Python with E = 16.65 × 10⁶ psi gives a maximum beam stress of 39.0 ksi, about 6.7 in from the drive, and a load-point deflection of 1.22 in. Both meet the requirements on their own, and I used them to choose the taper before refining the design in ANSYS.
+Evaluating these numerically in Python with E = 16.65 × 10⁶ psi gives a maximum beam stress of 39.0 ksi, about 6.9 in from the drive axis, and a load-point deflection of 1.22 in. Both meet the requirements on their own, and I used them to choose the taper before refining the design in ANSYS.
 
 ![Probed beam stress away from the fillet]({{ '/assets/images/mae3270-probe.png' | relative_url }})
 
@@ -185,7 +185,7 @@ Evaluating these numerically in Python with E = 16.65 × 10⁶ psi gives a maxim
 *Probed beam stress.* Away from the fillet, the probed stress of 43.4 ksi is about 11% higher than the hand-calculated 39.0 ksi. The beam is statically determinate, so the bending moment at any section depends only on the load and the distance to the load point, not on stiffness. The difference therefore comes from how stress is distributed and measured:
 
 - **Proximity to the fillet (Saint-Venant's principle):** beam theory assumes a plane-section stress distribution, which only develops about one diameter or more away from a change in geometry. Near the large 0.5 in fillet and the head, the 3D stress field has not fully settled into that distribution, so the local surface stress is still raised.
-- **Probe location:** the hand-calculated stress varies along the taper, with its maximum about 6.7 in from the drive. The probe is a single point, so the comparison is only exact if both are taken at the same position.
+- **Probe location:** the hand-calculated stress varies along the taper, with its maximum about 6.9 in from the drive axis. The probe is a single point, so the comparison is only exact if both are taken at the same position.
 - **Sensitivity to diameter:** bending stress scales with 1/d³, so a 1% difference between the modeled and the idealized diameter at the probe point changes the stress by about 3%. The fillet and CAD geometry make the real profile near the head differ slightly from a perfect linear taper.
 - **Mesh resolution:** with a 0.06 in element size, the rod has only about 5–9 elements across its diameter. A single-node surface value is therefore a rough estimate, typically within a few percent.
 
@@ -201,7 +201,7 @@ The safety factors below use the FEM maximum of 46.58 ksi, which is the conserva
 
 | Feature | Dimension |
 | --- | --- |
-| Drive | 3/8 in circle × 0.5 in tall, 0.1 in fillet at base |
+| Drive | 3/8 in square × 0.5 in tall, 0.1 in fillet at base |
 | Head | Ø 1.0 in round × 0.55 in thick |
 | Beam | Tapered round rod, Ø 0.55 in at head to Ø 0.30 in at load point |
 | Rod-to-head fillet | r = 0.5 in |
@@ -219,6 +219,24 @@ Ti-6Al-4V is an alpha-beta titanium alloy. I chose it for its high fatigue stren
 | Fatigue strength (10⁵ cycles, R = −1), S_f | 80 ksi (Granta mean; range 65–90 ksi) |
 | Density, ρ | 0.16 lb/in³ |
 | Price | 10.8–12.4 USD/lb |
+
+**Drive check.** The 3/8 in square drive is part of the same Ti-6Al-4V body and carries the full 600 in-lbf in torsion. As in the baseline:
+
+$$\tau_{max} = \frac{T}{0.208\, a^3} = \frac{600}{0.208\,(0.375)^3} = 54.7\ \text{ksi}$$
+
+In pure shear, the maximum normal (principal) stress equals τ, so σ_max = 54.7 ksi in the drive. Using the same maximum normal stress approach as the rest of the analysis:
+
+$$X_o = \frac{114}{54.7} = 2.08, \qquad K_I = 1.12\,(54.7)\sqrt{\pi\,(0.04)} = 21.7\ \text{ksi}\sqrt{\text{in}}, \qquad X_K = \frac{76.4}{21.7} = 3.52, \qquad X_S = \frac{80}{54.7} = 1.46$$
+
+| Drive check | Result | Required | Status |
+| --- | --- | --- | --- |
+| Yield, X_o | 2.08 | ≥ 2 | Pass |
+| Crack growth, X_K | 3.52 | ≥ 2 | Pass |
+| Fatigue, X_S | 1.46 | ≥ 1.5 | Slightly below |
+
+The drive's fatigue factor is just under the target, so the drive, not the beam, is the critical location of this design. This check is also not conservative. For a ductile material in shear, a von Mises check (σ_eq = √3 τ = 94.7 ksi) gives X_o = 1.20, so the drive's real margin is smaller than the normal stress check suggests. The drive size is fixed by the 3/8 in socket standard, so the stress cannot be reduced by making it bigger.
+
+The FEM does not resolve this stress well, because only 0.1 in of the drive sits below the fixed support, which is why I checked the drive by hand. In a production version I would make the drive a separate hardened steel insert pressed into the titanium head, as commercial torque wrenches do. Using the von Mises stress for yield and fatigue, it would need S_y ≥ 190 ksi, S_f ≥ 142 ksi and K_IC ≥ 43 ksi√in to meet all three safety factors.
 
 **3. Loads and boundary conditions**
 
@@ -254,6 +272,10 @@ $$X_S = \frac{S_f}{\sigma_{max}} = \frac{80}{46.58} = 1.72$$
 | Crack growth, X_K | 4.13 | ≥ 2 | Pass |
 | Fatigue, X_S | 1.72 | ≥ 1.5 | Pass |
 
+These checks cover the head and beam. The drive is checked separately in the material section above.
+
+*Fatigue margin.* X_S = 1.72 uses the Granta mean fatigue strength of 80 ksi. At the low end of the Granta range, 65 ksi, X_S = 65 / 46.58 = 1.40, which is just below 1.5. Meeting 1.5 at the lower bound would require a peak stress of 43.3 ksi or less. Because bending stress scales with 1/d³, a rod about 2.5% larger in diameter at the head (Ø 0.565 in instead of 0.55 in) would bring the fillet stress down by about 7%. The deflection margin (1.46 in against 1 in) leaves room for that change.
+
 | Quantity | Baseline (FEM) | My design (FEM) |
 | --- | --- | --- |
 | Load-point deflection (in) | 0.467 | 1.461 |
@@ -275,11 +297,11 @@ $$W = \rho\, V = (0.16)(2.74) = 0.44\ \text{lb}$$
 | Fresh water corrosion resistance | Excellent |
 | Machinability | Machining speed 38.2 sfm (low; titanium is difficult to machine) |
 
-Titanium costs more per pound and is harder to machine than steel. Tapering the beam saves enough material that the design is lighter and costs less in material than the baseline, while meeting every requirement the baseline failed.
+Titanium costs more per pound and is harder to machine than steel. Tapering the beam saves enough material that the design is lighter and costs less in material than the baseline, while meeting every requirement the baseline failed. Raw material is only part of the cost, though. Titanium's low machining speed means longer cycle times and faster tool wear, so the finished part will probably cost more than a steel wrench. I accept that tradeoff because M42 cannot meet the crack growth requirement, and titanium gives the deflection and toughness margins along with a lighter wrench that does not corrode. In production, forging the blank close to its final shape would cut the amount of titanium that has to be machined away.
 
 ### 5.2.2 Reflection
 
-**1. Other environmental, economic, safety or aesthetic factors.** For a product I would sell, I would compare the cost of machining titanium with its raw material cost, and consider whether forging would cut waste. On the safety side, I would look at a hardened steel drive insert, how the calibration holds up over the wrench's life, and how it behaves under overload. I would also consider grip ergonomics, a readable indicator scale, surface finish, and recycling at end of life.
+**1. Other environmental, economic, safety or aesthetic factors.** For a product I would sell, I would compare the cost of machining titanium with its raw material cost, and consider whether forging would cut waste. On the safety side, the most important change would be a hardened steel drive insert, since my hand check shows the titanium drive is the weakest point. I would also look at how the calibration holds up over the wrench's life, and how it behaves under overload. Other factors include grip ergonomics, a readable indicator scale, surface finish, and recycling at end of life.
 
 **2. Additional information, knowledge and skills needed.** I would need real manufacturing cost data, tolerancing and GD&T, and fatigue data for the actual surface finish and heat treatment. I would also need the torque tool standards (ISO 6789), design for manufacture, testing and calibration procedures, and more advanced FEM, such as mesh convergence studies and contact modeling.
 
