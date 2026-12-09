@@ -1,160 +1,240 @@
 ---
 layout: project
 title: MAE 3270 Torque Wrench Design Project
-description: Designing a 3/8 in drive, 600 in-lbf torque wrench using hand calculations, CAD and FEM
-technologies: Python, Autodesk Fusion, ANSYS Mechanical, Granta EduPack
+description: Designing a 3/8 in drive, 600 in-lbf horizontally indicating torque wrench using hand calculations, CAD and FEM
+technologies: Autodesk Fusion, ANSYS Mechanical, Granta EduPack
 image: /assets/images/mae3270-stress-contour.png
 ---
 <style>
-  /* Images: never wider than the page */
-  img {
-    max-width: 100%;
-    height: auto;
-    display: block;
-    margin: 1.25rem auto;
-    border: 1px solid #ddd;
-    border-radius: 6px;
-  }
-
-  /* Tables: full width, padded cells, light borders */
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    margin: 1.25rem 0;
-    font-size: 0.95rem;
-  }
-  th, td {
-    padding: 10px 14px;
-    border: 1px solid #ddd;
-    text-align: left;
-    vertical-align: top;
-  }
-  th {
-    background: #eef1f5;
-    font-weight: 600;
-  }
-  tr:nth-child(even) td {
-    background: #fafbfc;
-  }
-  /* Center the number columns */
-  td:not(:first-child), th:not(:first-child) {
-    text-align: center;
-  }
-
-  /* Phones: let wide tables scroll sideways instead of squishing */
-  @media (max-width: 700px) {
-    table { display: block; overflow-x: auto; white-space: nowrap; }
-  }
+  img { max-width: 100%; height: auto; display: block; margin: 1.25rem auto; border: 1px solid #ddd; border-radius: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 1.25rem 0; font-size: 0.95rem; }
+  th, td { padding: 10px 14px; border: 1px solid #ddd; text-align: left; vertical-align: top; }
+  th { background: #eef1f5; font-weight: 600; }
+  tr:nth-child(even) td { background: #fafbfc; }
+  td:not(:first-child), th:not(:first-child) { text-align: center; }
+  @media (max-width: 700px) { table { display: block; overflow-x: auto; white-space: nowrap; } }
 </style>
 
 *Completed individually.*
 
-For this project I designed a non-ratcheting, 3/8 in drive, horizontally indicating torque wrench rated for 600 in-lbf. The wrench had to deflect at least 1 in at the rated torque and survive a fully reversed ±600 in-lbf load for 10^5 cycles. It also needed safety factors of 2 for yield, 2 for crack growth from a 0.04 in crack, and 1.5 for fatigue. My final design is a Ti-6Al-4V handle, 16 in × 0.32 in × 1.05 in, which meets every requirement. It deflects 1.03 in by hand calculation and 1.10 in in ANSYS, and weighs 0.86 lb.
+For this project I designed a non-ratcheting, 3/8 in drive, horizontally indicating torque wrench rated for 600 in-lbf. The wrench must deflect at least 1 in at the rated torque and survive a fully reversed ±600 in-lbf load for 10⁵ cycles, with safety factors of 2 for yielding, 2 for crack growth from a 0.04 in crack, and 1.5 for fatigue. My final design is a Ti-6Al-4V wrench with a round head and a tapered cylindrical beam. In ANSYS it deflects 1.46 in with a maximum normal stress of 46.6 ksi, and it meets every requirement.
 
-## Baseline Design (M42 Steel, 0.45 in × 0.50 in)
+**Requirements**
 
-The handle is modeled as a cantilever clamped at the drive, with a lateral load P = T/L = 600/16 = 37.5 lbf at the load point.
+| Requirement | Value |
+| --- | --- |
+| Rated torque, T | 600 in-lbf, fully reversed, 10⁵ cycles |
+| Load-point deflection | ≥ 1 in |
+| Yield safety factor, X_o | ≥ 2 |
+| Crack growth safety factor, X_K (a = 0.04 in) | ≥ 2 |
+| Fatigue safety factor, X_S | ≥ 1.5 |
 
-- I = bh³/12 = (0.50)(0.45)³/12 = 3.797 × 10⁻³ in⁴
-- σ_max = Mc/I = (600)(0.225)/3.797 × 10⁻³ = **35.56 ksi**
-- δ = PL³/(3EI) = (37.5)(16)³/[3(32 × 10⁶)(3.797 × 10⁻³)] = **0.421 in**
+---
+
+## 5.1 Baseline Design
+
+The baseline is a uniform rectangular M42 steel bar.
+
+| Input | Value |
+| --- | --- |
+| Length to load point, L | 16 in |
+| Width (load direction), h | 0.45 in |
+| Thickness, b | 0.50 in |
+| Young's modulus, E | 32 × 10⁶ psi |
+| Strength, S_u | 370 ksi |
+| Fracture toughness, K_IC | 15 ksi√in |
+| Fatigue strength (10⁵ cycles, R = −1), S_f | 150 ksi |
+| Density, ρ | 0.29 lb/in³ |
+| Cost | 6 USD/lb |
+
+### 5.1.1 Results
+
+**1. Hand calculations**
+
+Assumptions:
+- The handle is a cantilever beam clamped at the drive.
+- The load acts at distance L from the drive axis, perpendicular to the handle.
+- The material is linear elastic and deflections are small (Euler–Bernoulli beam theory).
+- Bending is about the vertical axis, so h is the dimension in the load direction.
+- The crack is a surface edge crack with geometry factor F = 1.12.
+
+Load at the handle:
+
+P = T / L = 600 / 16 = **37.5 lbf**
+
+Second moment of area:
+
+I = b·h³ / 12 = (0.50)(0.45)³ / 12 = **3.797 × 10⁻³ in⁴**
+
+Maximum normal stress, at the root of the handle with c = h/2 = 0.225 in:
+
+σ_max = M·c / I = T·(h/2) / I = (600)(0.225) / (3.797 × 10⁻³) = **35.56 ksi**
+
+Load-point deflection:
+
+δ = P·L³ / (3·E·I) = (37.5)(16)³ / [3(32 × 10⁶)(3.797 × 10⁻³)] = **0.421 in**
+
+Yield safety factor:
+
+X_o = S_u / σ_max = 370 / 35.56 = **10.4**
+
+Stress intensity factor for a 0.04 in edge crack:
+
+K_I = F·σ_max·√(π·a) = 1.12(35.56)√(π · 0.04) = **14.12 ksi√in**
+
+Crack growth safety factor:
+
+X_K = K_IC / K_I = 15 / 14.12 = **1.06**
+
+Fatigue safety factor (fully reversed, so the stress amplitude equals σ_max):
+
+X_S = S_f / σ_max = 150 / 35.56 = **4.22**
+
+Weight:
+
+W = ρ·b·h·L = (0.29)(0.50)(0.45)(16) = **1.04 lb**
+
+Material cost:
+
+C = W × (cost per lb) = 1.04 × 6 = **$6.26**
+
+| Check | Result | Required | Status |
+| --- | --- | --- | --- |
+| Deflection | 0.421 in | ≥ 1 in | Fail |
+| Yield, X_o | 10.4 | ≥ 2 | Pass |
+| Crack growth, X_K | 1.06 | ≥ 2 | Fail |
+| Fatigue, X_S | 4.22 | ≥ 1.5 | Pass |
+
+**2. FEM calculation**
+
+![Baseline normal stress]({{ '/assets/images/mae3270-baseline-stress.png' | relative_url }})
+
+![Baseline total deformation]({{ '/assets/images/mae3270-baseline-deformation.png' | relative_url }})
 
 | Quantity | Hand calc | FEM | Difference |
 | --- | --- | --- | --- |
 | Max normal stress (ksi) | 35.56 | 96.16 (tension), −81.32 (compression) | +170% |
 | Load-point deflection (in) | 0.421 | 0.467 | +11% |
 
-The baseline fails two requirements: the deflection is only 0.421 in, and the crack-growth safety factor is only 1.06.
+### 5.1.2 Questions
 
-**How do the FEM and hand-calculated stresses compare?** The FEM maximum of 96.2 ksi is about 2.7 times the hand-calculated 35.6 ksi, but both FEM extremes are at the drive, not on the handle. Along the handle, away from the drive, the FEM stress agrees closely with Mc/I. The FEM peak is where the drive meets the handle, at the edge of the clamped region. Three effects raise it there, and beam theory includes none of them:
+**1. How do the FEM and hand-calculated maximum normal stresses compare?** The FEM maximum of 96.2 ksi is about 2.7 times the hand-calculated 35.6 ksi, but both FEM extremes are at the drive, not on the handle. Along the handle, away from the drive, the FEM stress is consistent with Mc/I. Beam theory leaves out three local effects at the drive:
 
 - **Stress concentration:** the sharp corner between the drive and the handle concentrates stress.
-- **Boundary-condition singularity:** a fixed support on part of a face creates a stress singularity at its edge. The peak keeps rising as the mesh is refined, so it is not a physical value.
-- **Drive torsion:** the 3/8 in square drive carries the full torque in torsion, about τ = T/(0.208a³) ≈ 55 ksi.
+- **Boundary-condition singularity:** a fixed support on part of a face creates a singularity at its edge. The peak keeps rising as the mesh is refined, so it is not a physical value.
+- **Drive torsion:** the 3/8 in square drive carries the full torque in torsion, τ = T / (0.208·a³) = 600 / [0.208(0.375)³] ≈ 55 ksi.
 
-**How do the FEM and hand-calculated deflections compare?** The FEM deflection of 0.467 in is 11% larger than the hand-calculated 0.421 in. The hand calculation treats the drive as a rigid, perfectly clamped root. In the FEM, the drive twists and the material around the root deforms locally, so the handle rotates a little at its base.
+**2. How do the FEM and hand-calculated displacements compare?** The FEM deflection of 0.467 in is 11% larger than the hand-calculated 0.421 in. The hand calculation treats the drive as a rigid, perfectly clamped root. In the FEM, the drive twists under the full torque and the material around the root deforms locally, so the handle rotates slightly at its base and the load point moves farther.
 
-## My Design (Ti-6Al-4V, 0.32 in × 1.05 in)
+---
 
-### Design approach
+## 5.2 My Design
 
-For a uniform cantilever with a fixed deflection, the bending stress depends only on E and the width h:
+### Design approach and iteration
 
-σ = 3Eδh / (2L²)
+The baseline fails on deflection and on crack growth. For a cantilever with a fixed deflection, the bending stress depends only on the modulus and the section depth in the bending direction:
 
-The fatigue safety factor is therefore set by the material's fatigue strength-to-modulus ratio and by h. Ti-6Al-4V has a high fatigue strength-to-modulus ratio. A narrow, deep section (h = 0.32 in in the load direction, b = 1.05 in vertical) keeps the stress low while giving the required deflection.
+σ = 3·E·δ·h / (2·L²)
 
-### Material
+Meeting the deflection requirement without overstressing the beam therefore calls for a material with a high fatigue strength relative to its modulus. It also needs a high fracture toughness, which is what M42 lacks.
+
+| Material | S_f / E | K_IC (ksi√in) | Notes |
+| --- | --- | --- | --- |
+| M42 steel (baseline) | 150 / 32,000 = 4.7 × 10⁻³ | 15 | Brittle; fails crack growth |
+| Ti-6Al-4V (selected) | 80 / 17,300 = 4.6 × 10⁻³ | 76.4 | About 5× the toughness of M42, lighter, corrosion resistant |
+
+The design went through several iterations:
+1. **Uniform rectangular Ti bar:** passed the hand calculations, but did not look like a real wrench.
+2. **Uniform round rod at L = 16 in:** a round section stiff enough for 1 in of deflection reaches about 55 ksi, which fails fatigue.
+3. **Tapered round rod:** puts material where the bending moment is largest, near the head, and removes it toward the tip, where the moment is small. This gives the required deflection at much lower peak stress.
+4. **FEM refinement:** the first FEM runs showed false stress peaks where separate CAD bodies were bonded together and where the mesh size changed abruptly. Joining the head, drive and rod into a single body, filleting the rod-to-head junction, and using a uniform mesh removed these artifacts.
+
+### 5.2.1 Results
+
+**1. CAD model**
+
+![CAD model with key dimensions]({{ '/assets/images/mae3270-cad.png' | relative_url }})
+
+| Feature | Dimension |
+| --- | --- |
+| Drive | 3/8 in square × 0.5 in tall, 0.1 in fillet at base |
+| Head | Ø 1.0 in round × 0.55 in thick |
+| Beam | Tapered round rod, Ø 0.55 in at head to Ø 0.30 in at load point |
+| Rod-to-head fillet | r = 0.5 in |
+| Length to load point, L | 16.5 in |
+
+**2. Material: Ti-6Al-4V (Grade 5 titanium)**
+
+Ti-6Al-4V is an alpha-beta titanium alloy. I chose it for its high fatigue strength relative to its modulus, its high fracture toughness, its low density and its excellent corrosion resistance.
 
 | Property | Value |
 | --- | --- |
 | Young's modulus, E | 17.3 × 10⁶ psi |
-| Yield strength, σ_y | 114 ksi |
+| Yield strength, S_y | 114 ksi |
 | Fracture toughness, K_IC | 76.4 ksi√in |
-| Fatigue strength, 10⁵ cycles, R = −1 | 65–80 ksi (80 ksi mean used) |
-| Density, ρ | ≈ 0.16 lb/in³ |
+| Fatigue strength (10⁵ cycles, R = −1), S_f | 80 ksi (Granta mean; range 65–90 ksi) |
+| Density, ρ | 0.16 lb/in³ |
+| Price | 10.8–12.4 USD/lb |
 
-### Hand calculations
+**3. Loads and boundary conditions**
 
-- I = bh³/12 = (1.05)(0.32)³/12 = 2.867 × 10⁻³ in⁴
-- σ_max = Mc/I = (600)(0.16)/2.867 × 10⁻³ = **33.48 ksi**
-- δ = PL³/(3EI) = (37.5)(16)³/[3(17.3 × 10⁶)(2.867 × 10⁻³)] = **1.032 in**
-- K_I = 1.12σ√(πa) = 1.12(33.48)√(π · 0.04) = 13.29 ksi√in
+![Loads and boundary conditions]({{ '/assets/images/mae3270-bcs.png' | relative_url }})
 
-| Requirement | Calculation | Result | Required | Status |
-| --- | --- | --- | --- | --- |
-| Deflection at 600 in-lbf | PL³/3EI | 1.032 in | ≥ 1 in | Pass |
-| Yield | 114 / 33.48 | 3.40 | ≥ 2 | Pass |
-| Crack growth (a = 0.04 in) | 76.4 / 13.29 | 5.75 | ≥ 2 | Pass |
-| Fatigue (±600 in-lbf, 10⁵ cycles) | 80 / 33.48 | 2.39 | ≥ 1.5 | Pass |
+- **Displacement constraint:** zero displacement on the side faces of the upper 0.4 in of the 3/8 in drive, representing the socket.
+- **Force:** P = T / L = 600 / 16 = 37.5 lbf at the load point, 16 in from the drive axis, horizontal and perpendicular to the beam. This produces 600 in-lbf about the drive axis.
+- **Mesh:** a single solid body with a uniform element size of 0.06 in.
 
-With the Granta lower-bound fatigue strength of 65 ksi, the fatigue safety factor is 1.94, which still passes.
-
-### CAD model
-
-![CAD model with key dimensions]({{ '/assets/images/mae3270-cad.png' | relative_url }})
-
-### Loads and boundary conditions
-
-A fixed support is applied to the side faces of the upper 0.4 in of the 3/8 in drive, representing the socket. A 37.5 lbf force is applied 16 in from the drive axis, horizontal and perpendicular to the handle, which produces 600 in-lbf about the drive axis.
-
-![Displacement boundary condition]({{ '/assets/images/mae3270-bc-displacement.png' | relative_url }})
-*Displacement constraint: zero displacement on the upper 0.4 in of the drive.*
-
-![Force boundary condition]({{ '/assets/images/mae3270-bc-force.png' | relative_url }})
-*Applied force: 37.5 lbf at the load point, 16 in from the drive axis.*
-
-### FEM results
+**4. Contour plot of maximum normal stress**
 
 ![Normal stress contour]({{ '/assets/images/mae3270-stress-contour.png' | relative_url }})
 
 ![Total deformation]({{ '/assets/images/mae3270-deformation.png' | relative_url }})
 
-| Quantity | Hand calc | FEM | Difference |
+**5. FEM results and requirement checks**
+
+The safety factors are calculated from the ANSYS maximum normal stress, σ_max = 46.58 ksi.
+
+X_o = S_y / σ_max = 114 / 46.58 = **2.45**
+
+K_I = 1.12·σ_max·√(π·a) = 1.12(46.58)√(π · 0.04) = **18.49 ksi√in**
+
+X_K = K_IC / K_I = 76.4 / 18.49 = **4.13**
+
+X_S = S_f / σ_max = 80 / 46.58 = **1.72**
+
+| Check | Result | Required | Status |
 | --- | --- | --- | --- |
-| Max normal stress (ksi) | 33.48 | 56.80 (tension), −103.79 (compression) | +70% |
-| Load-point deflection (in) | 1.032 | 1.101 | +6.7% |
+| Load-point deflection (FEM) | 1.461 in | ≥ 1 in | Pass |
+| Maximum normal stress (FEM) | 46.58 ksi | — | — |
+| Yield, X_o | 2.45 | ≥ 2 | Pass |
+| Crack growth, X_K | 4.13 | ≥ 2 | Pass |
+| Fatigue, X_S | 1.72 | ≥ 1.5 | Pass |
 
-The FEM deflection is 6.7% higher than the hand calculation, mainly because the drive twists under the full torque. The exposed drive length twists about 0.0033 rad, which adds about 0.05 in at the load point. Along the handle, the FEM stress falls in the 21–39 ksi range, consistent with the hand result. The peaks at the drive/handle junction come from the fixed-support singularity, the sharp drive corner, and torsion in the drive, not from the handle itself. A production wrench would use a hardened steel drive insert with a filleted transition.
+| Quantity | Baseline (FEM) | My design (FEM) |
+| --- | --- | --- |
+| Load-point deflection (in) | 0.467 | 1.461 |
+| Max normal stress (ksi) | 96.16 | 46.58 |
 
-### Weight, cost and environmental factors
+The new design deflects about 3 times as much as the baseline, which makes the wrench much more sensitive. Its peak stress is roughly half the baseline's.
+
+**6. Weight, cost and environmental factors**
 
 | Factor | Value |
 | --- | --- |
-| Weight | 0.86 lb (baseline: 1.04 lb) |
-| Material cost | 0.86 lb × 10.8–12.4 USD/lb ≈ $9.30–$10.70 (baseline: $6.26) |
+| Weight | ≈ 0.44 lb for the titanium head, drive and rod (baseline 1.04 lb). The grip would be a polymer sleeve. |
+| Material cost | 0.44 lb × 10.8–12.4 USD/lb ≈ $4.75–$5.46 (baseline $6.26) |
 | Recyclability | Recyclable |
 | Fresh water corrosion resistance | Excellent |
 | Machinability | Machining speed 38.2 sfm (low; titanium is difficult to machine) |
 
-Ti-6Al-4V costs more and is harder to machine than the baseline steel. In exchange, the design is 17% lighter, much more corrosion resistant, and meets every requirement the baseline failed.
+Titanium costs more per pound and is harder to machine than steel. Tapering the beam saves enough material that the design is lighter and costs less in material than the baseline, while meeting every requirement the baseline failed.
 
-## Reflection
+### 5.2.2 Reflection
 
-**Other factors I would consider.** For a product I would sell, I would compare the cost of machining titanium with its raw material cost, and consider whether forging would cut waste. On the safety side, I would look at a steel drive insert, how the calibration holds up over the wrench's life, and how it behaves under overload. I would also consider grip ergonomics, a readable indicator scale, surface finish, and recycling at end of life.
+**1. Other environmental, economic, safety or aesthetic factors.** For a product I would sell, I would compare the cost of machining titanium with its raw material cost, and consider whether forging would cut waste. On the safety side, I would look at a hardened steel drive insert, how the calibration holds up over the wrench's life, and how it behaves under overload. I would also consider grip ergonomics, a readable indicator scale, surface finish, and recycling at end of life.
 
-**Knowledge and skills I would need.** I would need real manufacturing cost data, tolerancing and GD&T, and fatigue data for the actual surface finish and heat treatment. I would also need the torque tool standards (ISO 6789), design for manufacture, testing and calibration procedures, and more advanced FEM such as contact modeling and mesh convergence.
+**2. Additional information, knowledge and skills needed.** I would need real manufacturing cost data, tolerancing and GD&T, and fatigue data for the actual surface finish and heat treatment. I would also need the torque tool standards (ISO 6789), design for manufacture, testing and calibration procedures, and more advanced FEM, such as mesh convergence studies and contact modeling.
 
-**How I would learn it.** I would talk to experienced engineers, machinists and suppliers, and read the relevant ISO and ASTM standards and handbooks such as MMPDS and the ASM Handbooks. I would also take apart competitor wrenches, build and test prototypes, and take short courses through organizations like ASME.
+**3. How I would acquire this knowledge.** I would talk to experienced engineers, machinists and suppliers, and read the relevant ISO and ASTM standards and handbooks such as MMPDS and the ASM Handbooks. I would also take apart competitor wrenches, build and test prototypes, and take short courses through organizations like ASME.
 
-**Lifelong learning.** This project showed me that a simple beam calculation leaves out stress concentrations, boundary-condition effects and drive torsion, and that materials, tools and standards keep changing. Engineers make decisions that affect safety and cost, so we have to keep learning. I plan to learn from mentors, keep up with technical literature in my field, and treat each project's surprises as something to understand, not just fix.
+**4. Why lifelong learning is essential.** This project showed me how much a simple model leaves out. My first FEM results looked like failures, but the peaks came from separate CAD bodies and abrupt mesh changes, not from the design itself. Materials, tools and standards keep changing, and engineers make decisions that affect safety and cost, so we have to keep learning. I plan to learn from mentors, keep up with technical literature in my field, and treat each surprise as something to understand rather than just fix.
