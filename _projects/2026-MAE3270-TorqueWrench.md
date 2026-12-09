@@ -13,7 +13,9 @@ image: /assets/images/mae3270-stress-contour.png
   tr:nth-child(even) td { background: #fafbfc; }
   td:not(:first-child), th:not(:first-child) { text-align: center; }
   @media (max-width: 700px) { table { display: block; overflow-x: auto; white-space: nowrap; } }
+  mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; margin: 0.9rem 0 !important; }
 </style>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
 
 *Completed individually.*
 
@@ -60,43 +62,41 @@ Assumptions:
 
 Load at the handle:
 
-P = T / L = 600 / 16 = **37.5 lbf**
+$$P = \frac{T}{L} = \frac{600}{16} = 37.5\ \text{lbf}$$
 
 Second moment of area:
 
-I = b·h³ / 12 = (0.50)(0.45)³ / 12 = **3.797 × 10⁻³ in⁴**
+$$I = \frac{b h^3}{12} = \frac{(0.50)(0.45)^3}{12} = 3.797 \times 10^{-3}\ \text{in}^4$$
 
 Maximum normal stress, at the root of the handle with c = h/2 = 0.225 in:
 
-σ_max = M·c / I = T·(h/2) / I = (600)(0.225) / (3.797 × 10⁻³) = **35.56 ksi**
+$$\sigma_{max} = \frac{M c}{I} = \frac{(600)(0.225)}{3.797 \times 10^{-3}} = 35.56\ \text{ksi}$$
 
 Load-point deflection:
 
-δ = P·L³ / (3·E·I) = (37.5)(16)³ / [3(32 × 10⁶)(3.797 × 10⁻³)] = **0.421 in**
+$$\delta = \frac{P L^3}{3 E I} = \frac{(37.5)(16)^3}{3\,(32 \times 10^6)(3.797 \times 10^{-3})} = 0.421\ \text{in}$$
 
 Yield safety factor:
 
-X_o = S_u / σ_max = 370 / 35.56 = **10.4**
+$$X_o = \frac{S_u}{\sigma_{max}} = \frac{370}{35.56} = 10.4$$
 
 Stress intensity factor for a 0.04 in edge crack:
 
-K_I = F·σ_max·√(π·a) = 1.12(35.56)√(π · 0.04) = **14.12 ksi√in**
+$$K_I = F\,\sigma_{max}\sqrt{\pi a} = 1.12\,(35.56)\sqrt{\pi\,(0.04)} = 14.12\ \text{ksi}\sqrt{\text{in}}$$
 
 Crack growth safety factor:
 
-X_K = K_IC / K_I = 15 / 14.12 = **1.06**
+$$X_K = \frac{K_{IC}}{K_I} = \frac{15}{14.12} = 1.06$$
 
-Fatigue safety factor (fully reversed, so the stress amplitude equals σ_max):
+Fatigue safety factor (fully reversed, so the stress amplitude equals the maximum stress):
 
-X_S = S_f / σ_max = 150 / 35.56 = **4.22**
+$$X_S = \frac{S_f}{\sigma_{max}} = \frac{150}{35.56} = 4.22$$
 
-Weight:
+Weight and material cost:
 
-W = ρ·b·h·L = (0.29)(0.50)(0.45)(16) = **1.04 lb**
+$$W = \rho\, b\, h\, L = (0.29)(0.50)(0.45)(16) = 1.04\ \text{lb}$$
 
-Material cost:
-
-C = W × (cost per lb) = 1.04 × 6 = **$6.26**
+$$C = W \times 6\ \tfrac{\text{USD}}{\text{lb}} = \$6.26$$
 
 | Check | Result | Required | Status |
 | --- | --- | --- | --- |
@@ -122,7 +122,9 @@ C = W × (cost per lb) = 1.04 × 6 = **$6.26**
 
 - **Stress concentration:** the sharp corner between the drive and the handle concentrates stress.
 - **Boundary-condition singularity:** a fixed support on part of a face creates a singularity at its edge. The peak keeps rising as the mesh is refined, so it is not a physical value.
-- **Drive torsion:** the 3/8 in square drive carries the full torque in torsion, τ = T / (0.208·a³) = 600 / [0.208(0.375)³] ≈ 55 ksi.
+- **Drive torsion:** the 3/8 in square drive carries the full torque in torsion:
+
+$$\tau_{max} = \frac{T}{0.208\, a^3} = \frac{600}{0.208\,(0.375)^3} \approx 55\ \text{ksi}$$
 
 **2. How do the FEM and hand-calculated displacements compare?** The FEM deflection of 0.467 in is 11% larger than the hand-calculated 0.421 in. The hand calculation treats the drive as a rigid, perfectly clamped root. In the FEM, the drive twists under the full torque and the material around the root deforms locally, so the handle rotates slightly at its base and the load point moves farther.
 
@@ -132,20 +134,20 @@ C = W × (cost per lb) = 1.04 × 6 = **$6.26**
 
 ### Design approach and iteration
 
-The baseline fails on deflection and on crack growth. For a cantilever with a fixed deflection, the bending stress depends only on the modulus and the section depth in the bending direction:
+The baseline fails on deflection and on crack growth. Combining the cantilever stress and deflection equations shows that, for a fixed deflection, the bending stress depends only on the modulus and the section depth h in the bending direction:
 
-σ = 3·E·δ·h / (2·L²)
+$$\sigma = \frac{3\, E\, \delta\, h}{2 L^2}$$
 
 Meeting the deflection requirement without overstressing the beam therefore calls for a material with a high fatigue strength relative to its modulus. It also needs a high fracture toughness, which is what M42 lacks.
 
 | Material | S_f / E | K_IC (ksi√in) | Notes |
 | --- | --- | --- | --- |
 | M42 steel (baseline) | 150 / 32,000 = 4.7 × 10⁻³ | 15 | Brittle; fails crack growth |
-| Ti-6Al-4V (selected) | 80 / 17,300 = 4.6 × 10⁻³ | 76.4 | About 5× the toughness of M42, lighter, corrosion resistant |
+| Ti-6Al-4V (selected) | 80 / 16,650 = 4.8 × 10⁻³ | 76.4 | About 5× the toughness of M42, lighter, corrosion resistant |
 
 The design went through several iterations:
 1. **Uniform rectangular Ti bar:** passed the hand calculations, but did not look like a real wrench.
-2. **Uniform round rod at L = 16 in:** a round section stiff enough for 1 in of deflection reaches about 55 ksi, which fails fatigue.
+2. **Uniform round rod at L ≈ 16 in:** a round section stiff enough for 1 in of deflection reaches about 55 ksi, which fails fatigue.
 3. **Tapered round rod:** puts material where the bending moment is largest, near the head, and removes it toward the tip, where the moment is small. This gives the required deflection at much lower peak stress.
 4. **FEM refinement:** the first FEM runs showed false stress peaks where separate CAD bodies were bonded together and where the mesh size changed abruptly. Joining the head, drive and rod into a single body, filleting the rod-to-head junction, and using a uniform mesh removed these artifacts.
 
@@ -169,7 +171,7 @@ Ti-6Al-4V is an alpha-beta titanium alloy. I chose it for its high fatigue stren
 
 | Property | Value |
 | --- | --- |
-| Young's modulus, E | 17.3 × 10⁶ psi |
+| Young's modulus, E | 16.65 × 10⁶ psi |
 | Yield strength, S_y | 114 ksi |
 | Fracture toughness, K_IC | 76.4 ksi√in |
 | Fatigue strength (10⁵ cycles, R = −1), S_f | 80 ksi (Granta mean; range 65–90 ksi) |
@@ -181,7 +183,10 @@ Ti-6Al-4V is an alpha-beta titanium alloy. I chose it for its high fatigue stren
 ![Loads and boundary conditions]({{ '/assets/images/mae3270-bcs.png' | relative_url }})
 
 - **Displacement constraint:** zero displacement on the side faces of the upper 0.4 in of the 3/8 in drive, representing the socket.
-- **Force:** P = T / L = 600 / 16 = 37.5 lbf at the load point, 16 in from the drive axis, horizontal and perpendicular to the beam. This produces 600 in-lbf about the drive axis.
+- **Force:** applied at the load point, 16.5 in from the drive axis, horizontal and perpendicular to the beam. This produces 600 in-lbf about the drive axis:
+
+$$P = \frac{T}{L} = \frac{600}{16.5} = 36.4\ \text{lbf}$$
+
 - **Mesh:** a single solid body with a uniform element size of 0.06 in.
 
 **4. Contour plot of maximum normal stress**
@@ -192,15 +197,15 @@ Ti-6Al-4V is an alpha-beta titanium alloy. I chose it for its high fatigue stren
 
 **5. FEM results and requirement checks**
 
-The safety factors are calculated from the ANSYS maximum normal stress, σ_max = 46.58 ksi.
+The safety factors are calculated from the ANSYS maximum normal stress, 46.58 ksi.
 
-X_o = S_y / σ_max = 114 / 46.58 = **2.45**
+$$X_o = \frac{S_y}{\sigma_{max}} = \frac{114}{46.58} = 2.45$$
 
-K_I = 1.12·σ_max·√(π·a) = 1.12(46.58)√(π · 0.04) = **18.49 ksi√in**
+$$K_I = 1.12\,\sigma_{max}\sqrt{\pi a} = 1.12\,(46.58)\sqrt{\pi\,(0.04)} = 18.49\ \text{ksi}\sqrt{\text{in}}$$
 
-X_K = K_IC / K_I = 76.4 / 18.49 = **4.13**
+$$X_K = \frac{K_{IC}}{K_I} = \frac{76.4}{18.49} = 4.13$$
 
-X_S = S_f / σ_max = 80 / 46.58 = **1.72**
+$$X_S = \frac{S_f}{\sigma_{max}} = \frac{80}{46.58} = 1.72$$
 
 | Check | Result | Required | Status |
 | --- | --- | --- | --- |
@@ -219,10 +224,12 @@ The new design deflects about 3 times as much as the baseline, which makes the w
 
 **6. Weight, cost and environmental factors**
 
+$$W \approx \rho\, V = (0.16)(2.9) \approx 0.46\ \text{lb}$$
+
 | Factor | Value |
 | --- | --- |
-| Weight | ≈ 0.44 lb for the titanium head, drive and rod (baseline 1.04 lb). The grip would be a polymer sleeve. |
-| Material cost | 0.44 lb × 10.8–12.4 USD/lb ≈ $4.75–$5.46 (baseline $6.26) |
+| Weight | ≈ 0.46 lb for the titanium head, drive and rod (baseline 1.04 lb) |
+| Material cost | 0.46 lb × 10.8–12.4 USD/lb ≈ $4.97–$5.70 (baseline $6.26) |
 | Recyclability | Recyclable |
 | Fresh water corrosion resistance | Excellent |
 | Machinability | Machining speed 38.2 sfm (low; titanium is difficult to machine) |
