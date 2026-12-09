@@ -2,7 +2,7 @@
 layout: project
 title: MAE 3270 Torque Wrench Design Project
 description: Designing a 3/8 in drive, 600 in-lbf horizontally indicating torque wrench using hand calculations, CAD and FEM
-technologies: Autodesk Fusion, ANSYS Mechanical, Granta EduPack
+technologies: Python, Autodesk Fusion, ANSYS Mechanical, Granta EduPack
 image: /assets/images/mae3270-stress-contour.png
 ---
 <style>
@@ -94,7 +94,7 @@ $$X_S = \frac{S_f}{\sigma_{max}} = \frac{150}{35.56} = 4.22$$
 
 Weight and material cost:
 
-$$W = \rho\, V = (0.16)(2.74) = 0.44\ \text{lb}$$
+$$W = \rho\, b\, h\, L = (0.29)(0.50)(0.45)(16) = 1.04\ \text{lb}$$
 
 $$C = W \times 6\ \tfrac{\text{USD}}{\text{lb}} = \$6.26$$
 
@@ -113,18 +113,23 @@ $$C = W \times 6\ \tfrac{\text{USD}}{\text{lb}} = \$6.26$$
 
 | Quantity | Hand calc | FEM | Difference |
 | --- | --- | --- | --- |
-| Max normal stress (ksi) | 35.56 | 96.16 (tension), −81.32 (compression) | +170% |
+| Max normal stress anywhere (ksi) | 35.56 | 96.16 (tension), −81.32 (compression) | +170% |
+| Handle stress near the root, away from the drive (probed, ksi) | 35.56 | 34.52 | −2.9% |
 | Load-point deflection (in) | 0.421 | 0.467 | +11% |
 
 ### 5.1.2 Questions
 
-**1. How do the FEM and hand-calculated maximum normal stresses compare?** The FEM maximum of 96.2 ksi is about 2.7 times the hand-calculated 35.6 ksi, but both FEM extremes are at the drive, not on the handle. Along the handle, away from the drive, the FEM stress is consistent with Mc/I. Beam theory leaves out three local effects at the drive:
+**1. How do the FEM and hand-calculated maximum normal stresses compare?**
+
+*Maximum stress.* The FEM maximum of 96.2 ksi is about 2.7 times the hand-calculated 35.6 ksi, but both FEM extremes are at the drive, not on the handle. Beam theory leaves out three local effects there:
 
 - **Stress concentration:** the sharp corner between the drive and the handle concentrates stress.
 - **Boundary-condition singularity:** a fixed support on part of a face creates a singularity at its edge. The peak keeps rising as the mesh is refined, so it is not a physical value.
 - **Drive torsion:** the 3/8 in square drive carries the full torque in torsion:
 
 $$\tau_{max} = \frac{T}{0.208\, a^3} = \frac{600}{0.208\,(0.375)^3} \approx 55\ \text{ksi}$$
+
+*Probed handle stress.* A probe on the handle surface near the root, away from the drive, reads 34.5 ksi, within 3% of the hand calculation. Away from the local effects above, the handle is a uniform prismatic bar under pure bending, which is exactly what Mc/I assumes, so beam theory predicts its stress well. The small remaining difference comes from the probe sitting slightly outboard of the root, where the bending moment is a little lower, and from mesh resolution.
 
 **2. How do the FEM and hand-calculated displacements compare?** The FEM deflection of 0.467 in is 11% larger than the hand-calculated 0.421 in. The hand calculation treats the drive as a rigid, perfectly clamped root. In the FEM, the drive twists under the full torque and the material around the root deforms locally, so the handle rotates slightly at its base and the load point moves farther.
 
@@ -146,10 +151,47 @@ Meeting the deflection requirement without overstressing the beam therefore call
 | Ti-6Al-4V (selected) | 80 / 16,650 = 4.8 × 10⁻³ | 76.4 | About 5× the toughness of M42, lighter, corrosion resistant |
 
 The design went through several iterations:
-1. **Uniform rectangular Ti bar:** passed the hand calculations, but did not look like a real wrench.
-2. **Uniform round rod at L ≈ 16 in:** a round section stiff enough for 1 in of deflection reaches about 55 ksi, which fails fatigue.
-3. **Tapered round rod:** puts material where the bending moment is largest, near the head, and removes it toward the tip, where the moment is small. This gives the required deflection at much lower peak stress.
-4. **FEM refinement:** the first FEM runs showed false stress peaks where separate CAD bodies were bonded together and where the mesh size changed abruptly. Joining the head, drive and rod into a single body, filleting the rod-to-head junction, and using a uniform mesh removed these artifacts.
+1. **Beam bending calculations:** I started from the cantilever beam equations. A uniform rectangular Ti bar met every requirement on paper, but it did not look like a real wrench. A uniform round rod stiff enough for 1 in of deflection reached about 55 ksi, which fails fatigue.
+2. **Tapered round rod:** tapering the rod puts material where the bending moment is largest, near the drive, and removes it toward the tip, where the moment is small. The beam bending calculation (below) set the taper, Ø 0.55 in to Ø 0.30 in, at about 39 ksi and 1.22 in of deflection.
+3. **Adding a head:** to make the wrench practical and realistic, I added a round head around the drive and filleted it into the rod. The head, the large fillet and the drive form a 3D junction that cannot be captured easily with beam theory, so I iterated this part of the design in ANSYS, using the hand calculation as the starting point and the check on the beam itself.
+4. **FEM refinement:** the first FEM runs showed false stress peaks where separate CAD bodies were bonded together and where the mesh size changed abruptly. Joining the head, drive and rod into a single body, filleting the rod-to-head junction, and using a uniform mesh removed these artifacts and gave the final results.
+
+### Hand calculation for the tapered beam
+
+The beam diameter varies linearly from d₀ = 0.55 in at the head to d₁ = 0.30 in at the load point, so the section properties change along the length. With the load at L = 16.5 in, and treating the head as rigid out to r = 0.5 in:
+
+$$P = \frac{T}{L} = \frac{600}{16.5} = 36.4\ \text{lbf}$$
+
+$$d(x) = d_0 + (d_1 - d_0)\,\frac{x - r}{L - r}, \qquad I(x) = \frac{\pi\, d(x)^4}{64}, \qquad M(x) = P\,(L - x)$$
+
+$$\sigma(x) = \frac{32\, M(x)}{\pi\, d(x)^3}$$
+
+The deflection follows from the unit load method:
+
+$$\delta = \int_r^L \frac{M(x)\,(L - x)}{E\, I(x)}\, dx$$
+
+Evaluating these numerically in Python with E = 16.65 × 10⁶ psi gives a maximum beam stress of 39.0 ksi, about 6.7 in from the drive, and a load-point deflection of 1.22 in. Both meet the requirements on their own, and I used them to choose the taper before refining the design in ANSYS.
+
+![Probed beam stress away from the fillet]({{ '/assets/images/mae3270-probe.png' | relative_url }})
+
+| Quantity | Hand calc | FEM | Difference |
+| --- | --- | --- | --- |
+| Max normal stress anywhere (ksi) | 39.0 | 46.58 (at rod-to-head fillet) | +19% |
+| Beam stress away from the fillet (probed, rough estimate, ksi) | 39.0 | 43.42 | +11% |
+| Load-point deflection (in) | 1.22 | 1.461 | +20% |
+
+*Maximum stress.* The FEM maximum of 46.6 ksi sits at the rod-to-head fillet. The fillet is a change in geometry, which creates a local stress concentration that beam theory does not capture, so the FEM peak there is higher than the hand calculation.
+
+*Probed beam stress.* Away from the fillet, the probed stress of 43.4 ksi is about 11% higher than the hand-calculated 39.0 ksi. The beam is statically determinate, so the bending moment at any section depends only on the load and the distance to the load point, not on stiffness. The difference therefore comes from how stress is distributed and measured:
+
+- **Proximity to the fillet (Saint-Venant's principle):** beam theory assumes a plane-section stress distribution, which only develops about one diameter or more away from a change in geometry. Near the large 0.5 in fillet and the head, the 3D stress field has not fully settled into that distribution, so the local surface stress is still raised.
+- **Probe location:** the hand-calculated stress varies along the taper, with its maximum about 6.7 in from the drive. The probe is a single point, so the comparison is only exact if both are taken at the same position.
+- **Sensitivity to diameter:** bending stress scales with 1/d³, so a 1% difference between the modeled and the idealized diameter at the probe point changes the stress by about 3%. The fillet and CAD geometry make the real profile near the head differ slightly from a perfect linear taper.
+- **Mesh resolution:** with a 0.06 in element size, the rod has only about 5–9 elements across its diameter. A single-node surface value is therefore a rough estimate, typically within a few percent.
+
+*Deflection.* The FEM deflection is 20% higher than the hand calculation because the hand calculation treats the head and drive as rigid. In the FEM, the drive twists under the full torque and the head deforms slightly, rotating the whole beam and moving the load point farther.
+
+The safety factors below use the FEM maximum of 46.58 ksi, which is the conservative choice.
 
 ### 5.2.1 Results
 
@@ -182,11 +224,8 @@ Ti-6Al-4V is an alpha-beta titanium alloy. I chose it for its high fatigue stren
 
 ![Loads and boundary conditions]({{ '/assets/images/mae3270-bcs.png' | relative_url }})
 
-- **Displacement constraint (Yellow):** zero displacement on the side faces of the upper 0.4 in of the 3/8 in drive, representing the socket.
-- **Force (Red):** applied at the load point, 16.5 in from the drive axis, horizontal and perpendicular to the beam. This produces 600 in-lbf about the drive axis:
-
-$$P = \frac{T}{L} = \frac{600}{16.5} = 36.4\ \text{lbf}$$
-
+- **Displacement constraint:** zero displacement on the side faces of the upper 0.4 in of the 3/8 in drive, representing the socket.
+- **Force:** 36.4 lbf (T/L = 600/16.5) at the load point, 16.5 in from the drive axis, horizontal and perpendicular to the beam. This produces 600 in-lbf about the drive axis.
 - **Mesh:** a single solid body with a uniform element size of 0.06 in.
 
 **4. Contour plot of maximum normal stress**
@@ -224,11 +263,13 @@ The new design deflects about 3 times as much as the baseline, which makes the w
 
 **6. Weight, cost and environmental factors**
 
-$$W \approx \rho\, V = (0.16)(2.9) \approx 0.46\ \text{lb}$$
+Using the volume of the head, drive and rod from Fusion:
+
+$$W = \rho\, V = (0.16)(2.74) = 0.44\ \text{lb}$$
 
 | Factor | Value |
 | --- | --- |
-| Weight | 0.44 lb for the titanium head, drive and rod (V = 2.74 in³ from Fusion; baseline 1.04 lb) |
+| Weight | 0.44 lb (V = 2.74 in³ from Fusion; baseline 1.04 lb) |
 | Material cost | 0.44 lb × 10.8–12.4 USD/lb ≈ $4.73–$5.44 (baseline $6.26) |
 | Recyclability | Recyclable |
 | Fresh water corrosion resistance | Excellent |
