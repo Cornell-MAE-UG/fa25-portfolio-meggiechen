@@ -201,7 +201,7 @@ The safety factors below use the FEM maximum of 46.58 ksi, which is the conserva
 
 | Feature | Dimension |
 | --- | --- |
-| Drive | 3/8 in square × 0.5 in tall, 0.1 in fillet at base |
+| Drive | 3/8 in circle × 0.5 in tall, 0.1 in fillet at base |
 | Head | Ø 1.0 in round × 0.55 in thick |
 | Beam | Tapered round rod, Ø 0.55 in at head to Ø 0.30 in at load point |
 | Rod-to-head fillet | r = 0.5 in |
