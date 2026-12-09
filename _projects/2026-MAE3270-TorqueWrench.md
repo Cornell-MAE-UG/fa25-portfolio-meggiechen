@@ -197,7 +197,7 @@ The safety factors below use the FEM maximum of 46.58 ksi, which is the conserva
 
 **1. CAD model**
 
-![CAD model with key dimensions]({{ '/assets/images/mae3270-cad.png' | relative_url }})
+![CAD model with key dimensions]({{ '/assets/images/torque_wrench_dimensioned.png' | relative_url }})
 
 | Feature | Dimension |
 | --- | --- |
