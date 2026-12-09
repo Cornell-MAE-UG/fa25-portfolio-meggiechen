@@ -94,7 +94,7 @@ $$X_S = \frac{S_f}{\sigma_{max}} = \frac{150}{35.56} = 4.22$$
 
 Weight and material cost:
 
-$$W = \rho\, b\, h\, L = (0.29)(0.50)(0.45)(16) = 1.04\ \text{lb}$$
+$$W = \rho\, V = (0.16)(2.74) = 0.44\ \text{lb}$$
 
 $$C = W \times 6\ \tfrac{\text{USD}}{\text{lb}} = \$6.26$$
 
@@ -182,8 +182,8 @@ Ti-6Al-4V is an alpha-beta titanium alloy. I chose it for its high fatigue stren
 
 ![Loads and boundary conditions]({{ '/assets/images/mae3270-bcs.png' | relative_url }})
 
-- **Displacement constraint:** zero displacement on the side faces of the upper 0.4 in of the 3/8 in drive, representing the socket.
-- **Force:** applied at the load point, 16.5 in from the drive axis, horizontal and perpendicular to the beam. This produces 600 in-lbf about the drive axis:
+- **Displacement constraint (Yellow):** zero displacement on the side faces of the upper 0.4 in of the 3/8 in drive, representing the socket.
+- **Force (Red):** applied at the load point, 16.5 in from the drive axis, horizontal and perpendicular to the beam. This produces 600 in-lbf about the drive axis:
 
 $$P = \frac{T}{L} = \frac{600}{16.5} = 36.4\ \text{lbf}$$
 
@@ -228,8 +228,8 @@ $$W \approx \rho\, V = (0.16)(2.9) \approx 0.46\ \text{lb}$$
 
 | Factor | Value |
 | --- | --- |
-| Weight | ≈ 0.46 lb for the titanium head, drive and rod (baseline 1.04 lb) |
-| Material cost | 0.46 lb × 10.8–12.4 USD/lb ≈ $4.97–$5.70 (baseline $6.26) |
+| Weight | 0.44 lb for the titanium head, drive and rod (V = 2.74 in³ from Fusion; baseline 1.04 lb) |
+| Material cost | 0.44 lb × 10.8–12.4 USD/lb ≈ $4.73–$5.44 (baseline $6.26) |
 | Recyclability | Recyclable |
 | Fresh water corrosion resistance | Excellent |
 | Machinability | Machining speed 38.2 sfm (low; titanium is difficult to machine) |
