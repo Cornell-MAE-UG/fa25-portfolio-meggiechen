@@ -18,9 +18,6 @@ image: /assets/images/mae4272-cad.png
 
 *Team project with Claire Hwang, David Kaufman, Jeffrey Wang and Meggie Chen.*
 
-![CAD model of the blade]({{ '/assets/images/mae4272-cad.png' | relative_url }})
-<p class="caption">CAD model of the final blade: 6 in span, tapered chord, twisted Clark Y profile and standard hub attachment.</p>
-
 ## Project Overview
 
 Our team designed a three-blade wind turbine rotor to maximize average power in a wind tunnel whose speed follows a Weibull distribution (k = 5, c = 5 m/s), with the rotor held at one fixed speed. The blade had to fit within a 6 in span, stay below 2000 rpm, attach to a standard hub and survive its aerodynamic loads. We 3D-printed the blades in Accura 25 resin and tested them in the wind tunnel with a magnetic brake dynamometer.
